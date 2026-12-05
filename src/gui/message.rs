@@ -1,3 +1,4 @@
+use crate::gui::i18n::Language;
 use crate::gui::state::{CategoryReport, CleanSummary, SystemInfo, Tab};
 use crate::packages::Package;
 
@@ -5,6 +6,7 @@ use crate::packages::Package;
 pub enum Message {
     TabSelected(Tab),
     ToggleTheme,
+    LanguageSelected(Language),
     ScanRequested,
     Scanned(Result<Vec<CategoryReport>, String>),
     ToggleCategory(&'static str),

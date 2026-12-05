@@ -2,11 +2,12 @@ use iced::widget::{button, checkbox, column, container, row, scrollable, space, 
 use iced::{Element, Fill, Font};
 
 use crate::core::format;
+use crate::gui::i18n::{self, Language};
 use crate::gui::message::Message;
 use crate::gui::state::{CategoryReport, CleanPhase, CleanState};
 use crate::gui::{theme, views};
 
-pub fn view(state: &CleanState) -> Element<'_, Message> {
+pub fn view(state: &CleanState, lang: Language) -> Element<'_, Message> {
     let selected_bytes = state.selected_bytes();
     let selected_items = state.selected_items();
     let selected_categories = state
@@ -19,14 +20,14 @@ pub fn view(state: &CleanState) -> Element<'_, Message> {
 
     let header = row![
         column![
-            text("Clean up").size(26),
-            text("Free disk space without breaking your system.")
+            text(i18n::t("clean_up", lang)).size(26),
+            text(i18n::t("clean_subtitle", lang))
                 .size(12)
                 .style(theme::muted),
         ]
         .spacing(2)
         .width(Fill),
-        button(text("Scan again").size(13))
+        button(text(i18n::t("scan_again", lang)).size(13))
             .padding([8, 14])
             .on_press_maybe((!scanning && !cleaning).then_some(Message::ScanRequested)),
     ]
@@ -35,27 +36,29 @@ pub fn view(state: &CleanState) -> Element<'_, Message> {
     let hero = container(
         row![
             column![
-                text("RECLAIMABLE").size(10),
+                text(i18n::t("reclaimable", lang)).size(10),
                 text(format::bytes(selected_bytes)).size(38),
-                text(format!(
-                    "{selected_items} item(s) in {selected_categories} selected categories"
+                text(crate::sub!(
+                    i18n::t("items_in_categories", lang),
+                    "n" => selected_items.to_string(),
+                    "m" => selected_categories.to_string()
                 ))
                 .size(12),
             ]
             .spacing(2)
             .width(Fill),
             column![
-                text(format!(
-                    "Total found: {}",
-                    format::bytes(state.total_bytes())
+                text(crate::sub!(
+                    i18n::t("total_found", lang),
+                    "bytes" => format::bytes(state.total_bytes())
                 ))
                 .size(12),
                 text(if scanning {
-                    "Scanning..."
+                    i18n::t("status_scanning", lang)
                 } else if cleaning {
-                    "Cleaning..."
+                    i18n::t("status_cleaning", lang)
                 } else {
-                    "Ready"
+                    i18n::t("status_ready", lang)
                 })
                 .size(12),
             ]
@@ -73,23 +76,30 @@ pub fn view(state: &CleanState) -> Element<'_, Message> {
 
     let actions = row![
         details_toggle,
-        text("Show details").size(12),
+        text(i18n::t("show_details", lang)).size(12),
         space().width(Fill),
-        button(text(format!("Delete selected ({selected_categories})")).size(13))
-            .padding([8, 14])
-            .style(button::danger)
-            .on_press_maybe(can_delete.then_some(Message::RequestClean)),
+        button(
+            text(crate::sub!(
+                i18n::t("delete_selected", lang),
+                "n" => selected_categories.to_string()
+            ))
+            .size(13)
+        )
+        .padding([8, 14])
+        .style(button::danger)
+        .on_press_maybe(can_delete.then_some(Message::RequestClean)),
     ]
     .spacing(8)
     .align_y(iced::Center);
 
     let confirm = state.confirm.then(|| {
         views::components::confirm_banner(
-            format!(
-                "Permanently delete {} from {selected_categories} categories? This cannot be undone.",
-                format::bytes(selected_bytes)
+            crate::sub!(
+                i18n::t("confirm_delete_q", lang),
+                "bytes" => format::bytes(selected_bytes),
+                "n" => selected_categories.to_string()
             ),
-            "Delete",
+            i18n::t("confirm_delete", lang),
             Message::ConfirmClean,
             Message::CancelClean,
         )
@@ -100,14 +110,14 @@ pub fn view(state: &CleanState) -> Element<'_, Message> {
     let cards: Vec<Element<'_, Message>> = state
         .reports
         .iter()
-        .map(|report| category_card(report, state.show_details))
+        .map(|report| category_card(report, state.show_details, lang))
         .collect();
 
     let list: Element<'_, Message> = if cards.is_empty() {
         views::components::empty_state(if scanning {
-            "Scanning disk usage..."
+            i18n::t("empty_scanning", lang)
         } else {
-            "No categories scanned yet. Press \"Scan again\"."
+            i18n::t("empty_no_categories", lang)
         })
     } else {
         scrollable(column(cards).spacing(8).width(Fill))
@@ -132,7 +142,11 @@ pub fn view(state: &CleanState) -> Element<'_, Message> {
         .into()
 }
 
-fn category_card(report: &CategoryReport, show_details: bool) -> Element<'_, Message> {
+fn category_card(
+    report: &CategoryReport,
+    show_details: bool,
+    lang: Language,
+) -> Element<'_, Message> {
     let id = report.id;
 
     let mut title = column![text(report.title).size(14)].spacing(2);
@@ -145,9 +159,12 @@ fn category_card(report: &CategoryReport, show_details: bool) -> Element<'_, Mes
         title.width(Fill),
         column![
             text(format::bytes(report.bytes)).size(15),
-            text(format!("{} item(s)", report.items))
-                .size(11)
-                .style(theme::muted),
+            text(crate::sub!(
+                i18n::t("items_label", lang),
+                "n" => report.items.to_string()
+            ))
+            .size(11)
+            .style(theme::muted),
         ]
         .spacing(1)
         .align_x(iced::Alignment::End),

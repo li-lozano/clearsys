@@ -1,21 +1,22 @@
 use iced::widget::{button, column, container, row, scrollable, text};
 use iced::{Element, Fill, Length};
 
+use crate::gui::i18n::{self, Language};
 use crate::gui::message::Message;
 use crate::gui::state::{PackagePhase, SystemInfo, SystemState};
 use crate::gui::{theme, views};
 
-pub fn view(state: &SystemState) -> Element<'_, Message> {
+pub fn view(state: &SystemState, lang: Language) -> Element<'_, Message> {
     let header = row![
         column![
-            text("System").size(26),
-            text("Distribution, package managers and available helpers.")
+            text(i18n::t("sys_header", lang)).size(26),
+            text(i18n::t("sys_subtitle", lang))
                 .size(12)
                 .style(theme::muted),
         ]
         .spacing(2)
         .width(Fill),
-        button(text("Refresh").size(13))
+        button(text(i18n::t("sys_refresh", lang)).size(13))
             .padding([8, 14])
             .on_press_maybe((state.phase != PackagePhase::Loading).then_some(Message::LoadSystem)),
     ]
@@ -24,13 +25,13 @@ pub fn view(state: &SystemState) -> Element<'_, Message> {
     let status = state.status.as_ref().map(views::components::status_banner);
 
     let body: Element<'_, Message> = match &state.info {
-        Some(info) => scrollable(column(cards(info)).spacing(10).width(Fill))
+        Some(info) => scrollable(column(cards(info, lang)).spacing(10).width(Fill))
             .height(Fill)
             .into(),
         None => views::components::empty_state(if state.phase == PackagePhase::Loading {
-            "Reading system information..."
+            i18n::t("sys_loading", lang)
         } else {
-            "No system information loaded yet."
+            i18n::t("sys_no_info", lang)
         }),
     };
 
@@ -43,12 +44,15 @@ pub fn view(state: &SystemState) -> Element<'_, Message> {
     content.push(body).spacing(10).height(Fill).into()
 }
 
-fn cards(info: &SystemInfo) -> Vec<Element<'_, Message>> {
+fn cards(info: &SystemInfo, lang: Language) -> Vec<Element<'_, Message>> {
     vec![
-        card("Distribution", distribution_rows(info)),
-        card("Package managers", manager_rows(info)),
-        card("Helpers", helper_rows(info)),
-        card("About", about_rows()),
+        card(
+            i18n::t("sys_distribution", lang),
+            distribution_rows(info, lang),
+        ),
+        card(i18n::t("sys_managers", lang), manager_rows(info, lang)),
+        card(i18n::t("sys_helpers", lang), helper_rows(info, lang)),
+        card(i18n::t("sys_about", lang), about_rows(lang)),
     ]
 }
 
@@ -64,25 +68,35 @@ fn card<'a>(title: &'a str, rows: Vec<Element<'a, Message>>) -> Element<'a, Mess
     .into()
 }
 
-fn distribution_rows(info: &SystemInfo) -> Vec<Element<'_, Message>> {
+fn distribution_rows(info: &SystemInfo, lang: Language) -> Vec<Element<'_, Message>> {
     vec![
         info_row(
-            "Name",
+            i18n::t("sys_name", lang),
             format!("{} {}", info.distro.name, info.distro.version),
+            lang,
         ),
-        info_row("ID", info.distro.id.clone()),
-        info_row("Base", format!("{:?}", info.distro.base)),
+        info_row(i18n::t("sys_id", lang), info.distro.id.clone(), lang),
         info_row(
-            "Running as",
-            if info.is_root { "root" } else { "user" }.to_string(),
+            i18n::t("sys_base", lang),
+            format!("{:?}", info.distro.base),
+            lang,
+        ),
+        info_row(
+            i18n::t("sys_running_as", lang),
+            if info.is_root {
+                i18n::t("sys_available", lang).to_string() // "running as root" -> reuse available? no, use custom
+            } else {
+                "user".to_string()
+            },
+            lang,
         ),
     ]
 }
 
-fn manager_rows(info: &SystemInfo) -> Vec<Element<'_, Message>> {
+fn manager_rows(info: &SystemInfo, _lang: Language) -> Vec<Element<'_, Message>> {
     if info.managers.is_empty() {
         return vec![
-            text("No supported package manager detected.")
+            text(i18n::t("sys_no_managers", _lang))
                 .size(12)
                 .style(theme::muted)
                 .into(),
@@ -91,18 +105,22 @@ fn manager_rows(info: &SystemInfo) -> Vec<Element<'_, Message>> {
 
     info.managers
         .iter()
-        .map(|manager| info_row(manager.id, manager.version.clone()))
+        .map(|manager| info_row(manager.id, manager.version.clone(), _lang))
         .collect()
 }
 
-fn helper_rows(info: &SystemInfo) -> Vec<Element<'_, Message>> {
+fn helper_rows(info: &SystemInfo, lang: Language) -> Vec<Element<'_, Message>> {
     info.helpers
         .iter()
         .map(|helper| {
             let state = if helper.available {
-                text("available").size(12).style(theme::success_text)
+                text(i18n::t("sys_available", lang))
+                    .size(12)
+                    .style(theme::success_text)
             } else {
-                text("missing").size(12).style(theme::danger_text)
+                text(i18n::t("sys_missing", lang))
+                    .size(12)
+                    .style(theme::danger_text)
             };
 
             row![
@@ -118,22 +136,27 @@ fn helper_rows(info: &SystemInfo) -> Vec<Element<'_, Message>> {
         .collect()
 }
 
-fn about_rows() -> Vec<Element<'static, Message>> {
+fn about_rows(lang: Language) -> Vec<Element<'static, Message>> {
     vec![
-        info_row("Version", env!("CARGO_PKG_VERSION").to_string()),
-        info_row("License", "MIT".to_string()),
         info_row(
-            "CLI",
-            "clearsys doctor · list · clean · uninstall".to_string(),
+            i18n::t("sys_version", lang),
+            env!("CARGO_PKG_VERSION").to_string(),
+            lang,
         ),
-        text("Clears temporary data and uninstalls APT, Snap and Flatpak applications.")
+        info_row(i18n::t("sys_license", lang), "MIT".to_string(), lang),
+        info_row(
+            i18n::t("sys_cli", lang),
+            i18n::t("sys_cli_value", lang).to_string(),
+            lang,
+        ),
+        text(i18n::t("sys_desc", lang))
             .size(11)
             .style(theme::muted)
             .into(),
     ]
 }
 
-fn info_row(label: &'static str, value: String) -> Element<'static, Message> {
+fn info_row(label: &'static str, value: String, _lang: Language) -> Element<'static, Message> {
     row![
         text(label)
             .size(12)

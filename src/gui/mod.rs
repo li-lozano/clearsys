@@ -1,4 +1,5 @@
 pub mod app;
+pub mod i18n;
 pub mod message;
 pub mod state;
 mod tasks;
