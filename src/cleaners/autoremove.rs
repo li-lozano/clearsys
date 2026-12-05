@@ -1,7 +1,9 @@
 use anyhow::Result;
 
-use crate::cleaners::{CleanOutcome, Cleaner, ScanReport};
+use crate::cleaners::{CleanOutcome, Cleaner, ScanReport, details_with_limit};
 use crate::core::{Context, format};
+
+const DETAIL_LIMIT: usize = 50;
 
 pub struct AutoremoveCleaner;
 
@@ -16,10 +18,13 @@ impl Cleaner for AutoremoveCleaner {
 
     fn scan(&self, ctx: &Context) -> Result<ScanReport> {
         let output = ctx.capture("apt-get", &["-s", "autoremove", "--purge"])?;
+        let packages = parse_removed_packages(&output);
+
         Ok(ScanReport {
             bytes: parse_freed_bytes(&output),
-            items: parse_removed_count(&output),
+            items: packages.len(),
             note: None,
+            details: details_with_limit(packages, DETAIL_LIMIT),
         })
     }
 
@@ -41,14 +46,17 @@ impl Cleaner for AutoremoveCleaner {
     }
 }
 
-fn parse_removed_count(output: &str) -> usize {
+fn parse_removed_packages(output: &str) -> Vec<String> {
     output
         .lines()
-        .filter(|line| {
+        .filter_map(|line| {
             let line = line.trim_start();
-            line.starts_with("Remv ") || line.starts_with("Purg ")
+            let rest = line
+                .strip_prefix("Remv ")
+                .or_else(|| line.strip_prefix("Purg "))?;
+            rest.split_whitespace().next().map(str::to_string)
         })
-        .count()
+        .collect()
 }
 
 fn parse_freed_bytes(output: &str) -> u64 {
@@ -85,15 +93,22 @@ mod tests {
     }
 
     #[test]
-    fn counts_removed_packages() {
+    fn parses_removed_packages() {
         let output = "Remv linux-image-6.8.0-49-generic [6.8.0-49.49]\nRemv linux-headers-6.8.0-49 [6.8.0-49.49]\nPurg linux-modules-6.8.0-49-generic [6.8.0-49.49]\n";
-        assert_eq!(parse_removed_count(output), 3);
+        assert_eq!(
+            parse_removed_packages(output),
+            vec![
+                "linux-image-6.8.0-49-generic",
+                "linux-headers-6.8.0-49",
+                "linux-modules-6.8.0-49-generic"
+            ]
+        );
     }
 
     #[test]
     fn ignores_nothing_to_do() {
         let output = "0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.\n";
         assert_eq!(parse_freed_bytes(output), 0);
-        assert_eq!(parse_removed_count(output), 0);
+        assert_eq!(parse_removed_packages(output).len(), 0);
     }
 }

@@ -7,7 +7,7 @@ use crate::core::{Context, format, prompt};
 pub fn run(ctx: &Context, args: &CleanArgs) -> Result<()> {
     let cleaners = registry::select(args.only.as_deref(), args.older_than);
     if cleaners.is_empty() {
-        bail!("no matching categories (try: temp,trash,cache,apt,journal)");
+        bail!("no matching categories (try: temp,trash,cache,apt,autoremove,journal,snap,flatpak)");
     }
 
     println!("Scanning disk usage...\n");
@@ -31,6 +31,13 @@ pub fn run(ctx: &Context, args: &CleanArgs) -> Result<()> {
                     report.items,
                     note
                 );
+
+                if args.verbose {
+                    for detail in &report.details {
+                        println!("            - {detail}");
+                    }
+                }
+
                 reports.push((cleaner, report));
             }
             Err(error) => eprintln!("  {:<8} could not scan: {error}", cleaner.id()),

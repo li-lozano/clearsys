@@ -3,10 +3,11 @@ use std::path::Path;
 
 use anyhow::Result;
 
-use crate::cleaners::{CleanOutcome, Cleaner, ScanReport};
-use crate::core::Context;
+use crate::cleaners::{CleanOutcome, Cleaner, ScanReport, details_with_limit};
+use crate::core::{Context, format};
 
 const SNAPS_DIR: &str = "/var/lib/snapd/snaps";
+const DETAIL_LIMIT: usize = 200;
 
 pub struct SnapOldCleaner;
 
@@ -27,10 +28,23 @@ impl Cleaner for SnapOldCleaner {
 
     fn scan(&self, ctx: &Context) -> Result<ScanReport> {
         let old = old_revisions(ctx)?;
+        let details = details_with_limit(
+            old.iter().map(|revision| {
+                format!(
+                    "{}_{}.snap ({})",
+                    revision.name,
+                    revision.revision,
+                    format::bytes(revision_size(revision))
+                )
+            }),
+            DETAIL_LIMIT,
+        );
+
         Ok(ScanReport {
             bytes: old.iter().map(revision_size).sum(),
             items: old.len(),
             note: Some("disabled revisions only".to_string()),
+            details,
         })
     }
 

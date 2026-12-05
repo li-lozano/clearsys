@@ -29,6 +29,7 @@ impl Cleaner for JournalCleaner {
             bytes,
             items: 0,
             note: Some(format!("vacuum older than {} days", self.days)),
+            details: Vec::new(),
         })
     }
 

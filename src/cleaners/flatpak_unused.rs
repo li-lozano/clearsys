@@ -2,10 +2,11 @@ use std::collections::HashSet;
 
 use anyhow::Result;
 
-use crate::cleaners::{CleanOutcome, Cleaner, ScanReport};
+use crate::cleaners::{CleanOutcome, Cleaner, ScanReport, details_with_limit};
 use crate::core::{Context, format};
 
 const MAX_EXTENSION_DEPTH: u8 = 3;
+const DETAIL_LIMIT: usize = 200;
 
 pub struct FlatpakUnusedCleaner;
 
@@ -27,10 +28,23 @@ impl Cleaner for FlatpakUnusedCleaner {
 
     fn scan(&self, ctx: &Context) -> Result<ScanReport> {
         let unused = unused_runtimes(ctx)?;
+        let details = details_with_limit(
+            unused.iter().map(|runtime| {
+                format!(
+                    "{} [{}] ({})",
+                    runtime.reference,
+                    runtime.installation,
+                    format::bytes(runtime.bytes)
+                )
+            }),
+            DETAIL_LIMIT,
+        );
+
         Ok(ScanReport {
             bytes: unused.iter().map(|runtime| runtime.bytes).sum(),
             items: unused.len(),
             note: Some("flatpak decides the final set on apply".to_string()),
+            details,
         })
     }
 

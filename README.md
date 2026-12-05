@@ -51,6 +51,10 @@ clearsys list --query firefox
 # Ver qué se puede liberar (dry run, no borra nada)
 clearsys clean
 
+# Ver exactamente qué ítems se borrarían
+clearsys clean --verbose
+clearsys clean --only snap,flatpak -v
+
 # Limpiar de verdad (pide confirmación)
 clearsys clean --apply
 

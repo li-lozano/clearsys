@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use anyhow::Result;
 
 use crate::cleaners::{CleanOutcome, Cleaner, ScanReport};
-use crate::core::{Context, fs};
+use crate::core::{Context, format, fs};
 
 pub struct TrashCleaner;
 
@@ -18,11 +18,22 @@ impl Cleaner for TrashCleaner {
 
     fn scan(&self, _ctx: &Context) -> Result<ScanReport> {
         let targets = targets();
-        let bytes = targets.iter().map(|path| fs::directory_size(path)).sum();
+        let details: Vec<String> = targets
+            .iter()
+            .map(|path| {
+                format!(
+                    "{} ({})",
+                    path.display(),
+                    format::bytes(fs::directory_size(path))
+                )
+            })
+            .collect();
+
         Ok(ScanReport {
-            bytes,
+            bytes: targets.iter().map(|path| fs::directory_size(path)).sum(),
             items: targets.len(),
             note: None,
+            details,
         })
     }
 

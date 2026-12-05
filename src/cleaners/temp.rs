@@ -2,10 +2,11 @@ use std::path::{Path, PathBuf};
 
 use anyhow::Result;
 
-use crate::cleaners::{CleanOutcome, Cleaner, ScanReport};
-use crate::core::{Context, fs};
+use crate::cleaners::{CleanOutcome, Cleaner, ScanReport, details_with_limit};
+use crate::core::{Context, format, fs};
 
 const DEFAULT_ROOTS: [&str; 2] = ["/tmp", "/var/tmp"];
+const DETAIL_LIMIT: usize = 25;
 
 pub struct TempCleaner {
     pub days: u64,
@@ -21,17 +22,26 @@ impl Cleaner for TempCleaner {
     }
 
     fn scan(&self, _ctx: &Context) -> Result<ScanReport> {
-        let files = collect(self.days);
-        let bytes = files
-            .iter()
-            .filter_map(|path| std::fs::metadata(path).ok())
-            .map(|metadata| metadata.len())
-            .sum();
+        let entries: Vec<(PathBuf, u64)> = collect(self.days)
+            .into_iter()
+            .map(|path| {
+                let bytes = std::fs::metadata(&path)
+                    .map(|metadata| metadata.len())
+                    .unwrap_or(0);
+                (path, bytes)
+            })
+            .collect();
 
         Ok(ScanReport {
-            bytes,
-            items: files.len(),
+            bytes: entries.iter().map(|(_, bytes)| bytes).sum(),
+            items: entries.len(),
             note: Some(format!("older than {} days", self.days)),
+            details: details_with_limit(
+                entries
+                    .iter()
+                    .map(|(path, bytes)| format!("{} ({})", path.display(), format::bytes(*bytes))),
+                DETAIL_LIMIT,
+            ),
         })
     }
 

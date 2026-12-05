@@ -54,6 +54,10 @@ pub struct CleanArgs {
     #[arg(long, default_value_t = 7, value_name = "DAYS")]
     pub older_than: u64,
 
+    /// Show the exact items that would be removed.
+    #[arg(long, short = 'v')]
+    pub verbose: bool,
+
     /// Actually delete files and run commands.
     #[arg(long)]
     pub apply: bool,
