@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6b74f0"/>
+      <stop offset="1" stop-color="#464fbe"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="32" y="32" width="448" height="448" rx="112" ry="112" fill="url(#bg)"/>
+
+  <g fill="#ffffff">
+    <path d="M256 96
+             Q274 232 392 256
+             Q274 280 256 416
+             Q238 280 120 256
+             Q238 232 256 96 Z"/>
+    <path d="M368 120
+             Q376 164 410 172
+             Q376 180 368 224
+             Q360 180 326 172
+             Q360 164 368 120 Z" opacity="0.75"/>
+    <path d="M140 300
+             Q146 332 172 338
+             Q146 344 140 376
+             Q134 344 108 338
+             Q134 332 140 300 Z" opacity="0.75"/>
+  </g>
+</svg>

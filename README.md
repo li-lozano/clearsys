@@ -82,6 +82,29 @@ clearsys uninstall firefox --manager apt --purge
 clearsys --dry-run uninstall firefox
 ```
 
+## Instalación
+
+### Paquete `.deb` (elementary OS, Ubuntu y derivados de Debian)
+
+Descarga el paquete de la sección de releases y instálalo con:
+
+```bash
+sudo dpkg -i clearsys_0.4.0_amd64.deb
+sudo apt-get install -f  # resuelve dependencias, si hiciera falta
+clearsys --help
+```
+
+### AppImage (cualquier distribución Linux)
+
+Descarga `ClearSys-0.4.0-x86_64.AppImage`, dale permisos de ejecución y úsalo sin instalar:
+
+```bash
+chmod +x ClearSys-0.4.0-x86_64.AppImage
+./ClearSys-0.4.0-x86_64.AppImage --help
+```
+
+Ambos paquetes incluyen el binario, el lanzador de escritorio y el icono de la aplicación.
+
 ## Categorías de limpieza
 
 | ID | Qué limpia |
@@ -104,7 +127,7 @@ clearsys --dry-run uninstall firefox
 - [x] Fase 2: listado y desinstalación APT/Snap/Flatpak.
 - [x] Fase 3: limpieza avanzada (Snap, Flatpak, autoremove/kernels).
 - [x] Fase 4: GUI nativa con Iced (limpieza, aplicaciones y sistema).
-- [ ] Fase 5: empaquetado `.deb` y AppImage.
+- [x] Fase 5: empaquetado `.deb` y AppImage.
 
 ## Licencia
 

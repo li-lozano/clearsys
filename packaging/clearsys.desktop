@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=ClearSys
+GenericName=System Cleaner
+Comment=Clean temporary files and uninstall applications
+Exec=clearsys
+Icon=clearsys
+Terminal=false
+Categories=System;Settings;Utility;
+Keywords=clean;cleaner;uninstall;disk;space;apt;snap;flatpak;temp;cache;
+StartupNotify=true
+StartupWMClass=clearsys
