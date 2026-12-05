@@ -6,10 +6,6 @@
 
 /// Supported UI languages.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-#[expect(
-    dead_code,
-    reason = "Language variants are used via combo_box and Default"
-)]
 pub enum Language {
     #[default]
     English,

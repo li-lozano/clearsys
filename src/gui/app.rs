@@ -1,4 +1,3 @@
-use iced::widget::combo_box;
 use iced::{Element, Task, Theme};
 
 use crate::gui::i18n::{self, Language};
@@ -12,7 +11,6 @@ pub struct App {
     pub tab: Tab,
     pub dark: bool,
     pub language: Language,
-    pub combo_state: combo_box::State<Language>,
     pub settings_message: Option<String>,
     pub clean: CleanState,
     pub packages: PackagesState,
@@ -25,7 +23,6 @@ impl App {
             tab: Tab::Clean,
             dark: false,
             language: Language::default(),
-            combo_state: combo_box::State::default(),
             settings_message: None,
             clean: CleanState::default(),
             packages: PackagesState::default(),

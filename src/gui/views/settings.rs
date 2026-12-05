@@ -1,8 +1,8 @@
-use iced::widget::{button, column, combo_box, container, row, text, toggler};
+use iced::widget::{button, column, container, radio, row, text, toggler};
 use iced::{Element, Fill, Length};
 
 use crate::gui::app::App;
-use crate::gui::i18n;
+use crate::gui::i18n::{self, Language};
 use crate::gui::message::Message;
 use crate::gui::state::{Status, StatusKind};
 use crate::gui::{theme, views};
@@ -23,20 +23,35 @@ pub fn view(app: &App) -> Element<'_, Message> {
     ]
     .align_y(iced::Center);
 
-    let lang_dropdown = combo_box(
-        &app.combo_state,
-        i18n::t("settings_language", lang),
-        Some(&lang),
+    let lang_english = radio(
+        Language::English.label(),
+        Language::English,
+        if lang == Language::English {
+            Some(Language::English)
+        } else {
+            None
+        },
         Message::LanguageChanged,
     )
-    .padding(9)
-    .width(Fill);
+    .text_size(13);
+
+    let lang_spanish = radio(
+        Language::Spanish.label(),
+        Language::Spanish,
+        if lang == Language::Spanish {
+            Some(Language::Spanish)
+        } else {
+            None
+        },
+        Message::LanguageChanged,
+    )
+    .text_size(13);
 
     let lang_row = row![
         text(i18n::t("settings_language", lang))
             .size(13)
             .width(Length::Fixed(140.0)),
-        lang_dropdown,
+        column![lang_english, lang_spanish].spacing(8),
     ]
     .spacing(10)
     .align_y(iced::Center);
