@@ -5,7 +5,7 @@ pub fn bytes(value: u64) -> String {
 }
 
 pub fn parse_size(raw: &str) -> Option<u64> {
-    let text = raw.trim();
+    let text = raw.trim().replace(',', "");
     let split_at = text
         .find(|c: char| !c.is_ascii_digit() && c != '.')
         .unwrap_or(text.len());
@@ -39,6 +39,11 @@ mod tests {
         assert_eq!(parse_size("512B"), Some(512));
         assert_eq!(parse_size("1.5K"), Some(1536));
         assert_eq!(parse_size("2 GiB"), Some(2 * 1024 * 1024 * 1024));
+    }
+
+    #[test]
+    fn parses_thousands_separator() {
+        assert_eq!(parse_size("1,234kB"), Some(1_234 * 1024));
     }
 
     #[test]

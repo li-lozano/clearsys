@@ -45,7 +45,8 @@ pub struct ListArgs {
 
 #[derive(Debug, Args)]
 pub struct CleanArgs {
-    /// Only clean these categories (comma separated): temp, trash, cache, apt, journal.
+    /// Only clean these categories (comma separated):
+    /// temp, trash, cache, apt, autoremove, journal, snap, flatpak.
     #[arg(long, value_name = "CATEGORIES")]
     pub only: Option<String>,
 

@@ -10,6 +10,8 @@ pub fn run(dry_run: bool, program: &str, args: &[&str]) -> Result<()> {
 
     let output = Command::new(program)
         .args(args)
+        .env("LC_ALL", "C")
+        .env("LANG", "C")
         .output()
         .with_context(|| format!("failed to run {program}"))?;
 
@@ -24,6 +26,8 @@ pub fn run(dry_run: bool, program: &str, args: &[&str]) -> Result<()> {
 pub fn capture(program: &str, args: &[&str]) -> Result<String> {
     let output = Command::new(program)
         .args(args)
+        .env("LC_ALL", "C")
+        .env("LANG", "C")
         .output()
         .with_context(|| format!("failed to run {program}"))?;
 

@@ -12,6 +12,9 @@ Limpiador de temporales y desinstalador de aplicaciones para **elementary OS** y
   - Caché segura del usuario (miniaturas, fuentes, shaders).
   - Caché de paquetes APT.
   - Journal del sistema (`journalctl --vacuum-time`).
+  - Revisiones antiguas de Snap (no activas).
+  - Runtimes de Flatpak sin usar (delegado a `flatpak uninstall --unused`).
+  - Dependencias huérfanas y kernels antiguos (`apt autoremove --purge`).
 - **Desinstalación** de aplicaciones en APT, Snap y Flatpak.
 - Detección automática de la distro y de los gestores disponibles.
 
@@ -23,6 +26,9 @@ Limpiador de temporales y desinstalador de aplicaciones para **elementary OS** y
 - Los nombres de paquete se validan antes de pasarlos a APT/Snap/Flatpak.
 - Rutas protegidas (`/`, `/etc`, `/usr`, `/var`, `/home`, ...) se rechazan explícitamente.
 - Los temporales se borran solo si superan la antigüedad indicada; se excluyen directorios `systemd-private-*`.
+- En Snap solo se eliminan revisiones **deshabilitadas** (nunca la revisión activa).
+- En Flatpak el conjunto final lo decide `flatpak uninstall --unused`; el tamaño mostrado es una estimación.
+- `autoremove` usa la lógica oficial de APT: puede quitar dependencias huérfanas además de kernels antiguos.
 
 ## Compilar
 
@@ -70,14 +76,19 @@ clearsys --dry-run uninstall firefox
 | `trash` | `~/.local/share/Trash` |
 | `cache` | `~/.cache/{thumbnails,fontconfig,mesa_shader_cache}` |
 | `apt` | `.deb` en `/var/cache/apt/archives` vía `apt-get clean` |
+| `autoremove` | Dependencias huérfanas y kernels viejos vía `apt-get autoremove --purge` |
 | `journal` | Logs del journal vía `journalctl --vacuum-time` |
+| `snap` | Revisiones Snap deshabilitadas (detectadas por diferencia con las activas) |
+| `flatpak` | Runtimes Flatpak sin usar (Flatpak decide qué es seguro quitar) |
+
+`clean` detecta automáticamente qué gestores existen y omite las categorías no disponibles.
 
 ## Roadmap
 
 - [x] Fase 0: CLI, detección de distro y gestores.
 - [x] Fase 1: limpieza segura (temp, trash, cache, apt, journal).
 - [x] Fase 2: listado y desinstalación APT/Snap/Flatpak.
-- [ ] Fase 3: más categorías (revisiones Snap, runtimes Flatpak, kernels viejos).
+- [x] Fase 3: limpieza avanzada (Snap, Flatpak, autoremove/kernels).
 - [ ] Fase 4: empaquetado `.deb` y AppImage.
 - [ ] Fase 5: GUI nativa GTK4/libadwaita.
 

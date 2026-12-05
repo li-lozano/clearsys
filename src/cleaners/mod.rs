@@ -1,6 +1,9 @@
 pub mod apt_cache;
+pub mod autoremove;
+pub mod flatpak_unused;
 pub mod journal;
 pub mod registry;
+pub mod snap_old;
 pub mod temp;
 pub mod trash;
 pub mod user_cache;
