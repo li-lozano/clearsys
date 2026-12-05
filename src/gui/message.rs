@@ -6,7 +6,8 @@ use crate::packages::Package;
 pub enum Message {
     TabSelected(Tab),
     ToggleTheme,
-    LanguageSelected(Language),
+    LanguageChanged(Language),
+    SettingsSaved,
     ScanRequested,
     Scanned(Result<Vec<CategoryReport>, String>),
     ToggleCategory(&'static str),

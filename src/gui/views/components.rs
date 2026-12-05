@@ -5,14 +5,14 @@ use crate::gui::message::Message;
 use crate::gui::state::{Status, StatusKind};
 use crate::gui::theme;
 
-pub fn status_banner(status: &Status) -> Element<'_, Message> {
+pub fn status_banner(status: Status) -> Element<'static, Message> {
     let style = match status.kind {
         StatusKind::Info => theme::info_banner,
         StatusKind::Success => theme::success_banner,
         StatusKind::Error => theme::danger_banner,
     };
 
-    container(text(&status.text).size(12))
+    container(text(status.text).size(12))
         .width(Fill)
         .padding([10, 12])
         .style(style)

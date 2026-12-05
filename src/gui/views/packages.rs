@@ -72,7 +72,11 @@ pub fn view(state: &PackagesState, lang: Language) -> Element<'_, Message> {
         .padding(12)
         .style(theme::card);
 
-    let status = state.status.as_ref().map(views::components::status_banner);
+    let status = state
+        .status
+        .as_ref()
+        .cloned()
+        .map(views::components::status_banner);
 
     let confirm = state.confirm.as_ref().map(|package| {
         let key = if state.purge {

@@ -6,6 +6,10 @@
 
 /// Supported UI languages.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[expect(
+    dead_code,
+    reason = "Language variants are used via combo_box and Default"
+)]
 pub enum Language {
     #[default]
     English,
@@ -27,6 +31,12 @@ impl Language {
             Language::English => "en",
             Language::Spanish => "es",
         }
+    }
+}
+
+impl std::fmt::Display for Language {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.label())
     }
 }
 
@@ -139,6 +149,8 @@ fn en(key: &'static str) -> &'static str {
         "settings_theme" => "Theme",
         "settings_theme_light" => "Light",
         "settings_theme_dark" => "Dark",
+        "settings_save" => "Save changes",
+        "settings_saved" => "Settings saved.",
         _ => key,
     }
 }
@@ -226,6 +238,8 @@ fn es(key: &'static str) -> &'static str {
         "settings_theme" => "Tema",
         "settings_theme_light" => "Claro",
         "settings_theme_dark" => "Oscuro",
+        "settings_save" => "Guardar cambios",
+        "settings_saved" => "Configuración guardada.",
         _ => key,
     }
 }

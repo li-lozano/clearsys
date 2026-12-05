@@ -1,6 +1,7 @@
+use iced::widget::combo_box;
 use iced::{Element, Task, Theme};
 
-use crate::gui::i18n::Language;
+use crate::gui::i18n::{self, Language};
 use crate::gui::message::Message;
 use crate::gui::state::{
     CleanPhase, CleanState, PackagePhase, PackagesState, Status, SystemState, Tab,
@@ -11,6 +12,8 @@ pub struct App {
     pub tab: Tab,
     pub dark: bool,
     pub language: Language,
+    pub combo_state: combo_box::State<Language>,
+    pub settings_message: Option<String>,
     pub clean: CleanState,
     pub packages: PackagesState,
     pub system: SystemState,
@@ -22,6 +25,8 @@ impl App {
             tab: Tab::Clean,
             dark: false,
             language: Language::default(),
+            combo_state: combo_box::State::default(),
+            settings_message: None,
             clean: CleanState::default(),
             packages: PackagesState::default(),
             system: SystemState::default(),
@@ -56,8 +61,12 @@ impl App {
                 self.dark = !self.dark;
                 Task::none()
             }
-            Message::LanguageSelected(lang) => {
+            Message::LanguageChanged(lang) => {
                 self.language = lang;
+                Task::none()
+            }
+            Message::SettingsSaved => {
+                self.settings_message = Some(i18n::t("settings_saved", self.language).to_string());
                 Task::none()
             }
             Message::ScanRequested => self.begin_scan(),

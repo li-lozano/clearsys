@@ -105,7 +105,11 @@ pub fn view(state: &CleanState, lang: Language) -> Element<'_, Message> {
         )
     });
 
-    let status = state.status.as_ref().map(views::components::status_banner);
+    let status = state
+        .status
+        .as_ref()
+        .cloned()
+        .map(views::components::status_banner);
 
     let cards: Vec<Element<'_, Message>> = state
         .reports

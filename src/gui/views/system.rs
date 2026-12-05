@@ -22,7 +22,11 @@ pub fn view(state: &SystemState, lang: Language) -> Element<'_, Message> {
     ]
     .align_y(iced::Center);
 
-    let status = state.status.as_ref().map(views::components::status_banner);
+    let status = state
+        .status
+        .as_ref()
+        .cloned()
+        .map(views::components::status_banner);
 
     let body: Element<'_, Message> = match &state.info {
         Some(info) => scrollable(column(cards(info, lang)).spacing(10).width(Fill))
