@@ -2,10 +2,14 @@
 
 Limpiador de temporales y desinstalador de aplicaciones para **elementary OS** y **Ubuntu**, escrito en Rust.
 
-> Estado: MVP funcional (CLI). Interfaz gráfica planificada para una fase posterior.
+> Estado: CLI y GUI funcionales. Empaquetado `.deb` y AppImage pendiente.
 
 ## Qué hace
 
+- **Interfaz gráfica** (Iced, Rust puro) con tres secciones:
+  - Limpieza: escanea, selecciona categorías y muestra el detalle antes de borrar.
+  - Aplicaciones: busca paquetes APT/Snap/Flatpak y los desinstala.
+  - Sistema: distro, gestores y helpers detectados.
 - **Limpieza segura** de:
   - Temporales del sistema (`/tmp`, `/var/tmp`) con antigüedad mínima.
   - Papelera del usuario.
@@ -29,6 +33,7 @@ Limpiador de temporales y desinstalador de aplicaciones para **elementary OS** y
 - En Snap solo se eliminan revisiones **deshabilitadas** (nunca la revisión activa).
 - En Flatpak el conjunto final lo decide `flatpak uninstall --unused`; el tamaño mostrado es una estimación.
 - `autoremove` usa la lógica oficial de APT: puede quitar dependencias huérfanas además de kernels antiguos.
+- La GUI no abre una terminal: las operaciones privilegiadas usan `pkexec` (diálogo del sistema) y el resto se ejecuta sin shell.
 
 ## Compilar
 
@@ -37,9 +42,14 @@ cargo build --release
 ./target/release/clearsys --help
 ```
 
+La GUI usa Iced (Rust puro), así que no hacen falta headers de GTK ni otras dependencias de desarrollo.
+
 ## Uso
 
 ```bash
+# Abrir la interfaz gráfica (también con `clearsys` sin argumentos)
+clearsys gui
+
 # Ver distro, gestores y helpers detectados
 clearsys doctor
 
@@ -93,8 +103,8 @@ clearsys --dry-run uninstall firefox
 - [x] Fase 1: limpieza segura (temp, trash, cache, apt, journal).
 - [x] Fase 2: listado y desinstalación APT/Snap/Flatpak.
 - [x] Fase 3: limpieza avanzada (Snap, Flatpak, autoremove/kernels).
-- [ ] Fase 4: empaquetado `.deb` y AppImage.
-- [ ] Fase 5: GUI nativa GTK4/libadwaita.
+- [x] Fase 4: GUI nativa con Iced (limpieza, aplicaciones y sistema).
+- [ ] Fase 5: empaquetado `.deb` y AppImage.
 
 ## Licencia
 

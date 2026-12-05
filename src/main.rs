@@ -2,6 +2,7 @@ mod cleaners;
 mod cli;
 mod commands;
 mod core;
+mod gui;
 mod packages;
 
 use anyhow::Result;
@@ -17,9 +18,14 @@ fn main() -> Result<()> {
     let ctx = Context::detect(cli.dry_run, cli.yes);
 
     match cli.command {
-        Command::Doctor => commands::doctor::run(&ctx),
-        Command::List(args) => commands::list::run(&ctx, &args),
-        Command::Clean(args) => commands::clean::run(&ctx, &args),
-        Command::Uninstall(args) => commands::uninstall::run(&ctx, &args),
+        None | Some(Command::Gui) => launch_gui(),
+        Some(Command::Doctor) => commands::doctor::run(&ctx),
+        Some(Command::List(args)) => commands::list::run(&ctx, &args),
+        Some(Command::Clean(args)) => commands::clean::run(&ctx, &args),
+        Some(Command::Uninstall(args)) => commands::uninstall::run(&ctx, &args),
     }
+}
+
+fn launch_gui() -> Result<()> {
+    gui::run().map_err(|error| anyhow::anyhow!("{error}"))
 }

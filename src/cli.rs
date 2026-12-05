@@ -17,11 +17,13 @@ pub struct Cli {
     pub yes: bool,
 
     #[command(subcommand)]
-    pub command: Command,
+    pub command: Option<Command>,
 }
 
 #[derive(Debug, Subcommand)]
 pub enum Command {
+    /// Open the graphical interface.
+    Gui,
     /// Show the detected distribution and package managers.
     Doctor,
     /// List installed applications.
