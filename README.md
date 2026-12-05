@@ -2,7 +2,11 @@
 
 Limpiador de temporales y desinstalador de aplicaciones para **elementary OS** y **Ubuntu**, escrito en Rust.
 
-> Estado: CLI y GUI funcionales. Empaquetado `.deb` y AppImage pendiente.
+> **Descargo de responsabilidad:** Este proyecto fue creado con el apoyo de herramientas de inteligencia artificial (IA) para la generación de código, documentación y asistencia en el desarrollo. El autor ha revisado y probado el código, pero se recomienda usarlo bajo tu propia responsabilidad.
+
+> Estado: CLI y GUI funcionales. Paquetes `.deb` y AppImage disponibles en Releases.
+
+[![Donar con PayPal](https://www.paypalobjects.com/es_ES/ES/i/btn/btn_donateCC_LG.gif)](https://www.paypal.com/donate/?business=TU_EMAIL_PAYPAL&no_recurring=0&item_name=Apoyo+a+ClearSys&currency_code=EUR)
 
 ## Qué hace
 
